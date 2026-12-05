@@ -41,4 +41,9 @@ function part1() {
 	return sum(lines.map(line => optimalLength(line)));
 }
 
+function part2() {
+	return optimalLength(lines.join(''));
+}
+
 console.log('part 1', part1());
+console.log('part 2', part2());
