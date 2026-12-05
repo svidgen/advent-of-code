@@ -1,0 +1,44 @@
+import { lines, sum } from '../common/index.js';
+
+class PatternSet {
+	private hits: Set<string>[] = [];
+
+	private getHits(index: number) {
+		this.hits[index] = this.hits[index] ?? new Set<string>();
+		return this.hits[index]!;
+	}
+
+	addCode(code: string) {
+		for (let i = 0; i < code.length; i++) this.addDigit(code[i], i);
+	}
+
+	private addDigit(digit: string, index: number) {
+		if (digit !== '?') this.getHits(index).add(digit);
+		return this.getHits(index).size <= 1;
+	}
+
+	get isValid() {
+		return this.hits.every(h => h.size <= 1);
+	}
+}
+
+function optimalLength(code: string) {
+	for (let i = 1; i <= code.length; i++) {
+		if (couldWork(code, i)) return i;
+	}
+	throw new Error("No valid length found!");
+}
+
+function couldWork(code: string, length: number) {
+	const matcher = new PatternSet();
+	for (let i = 0; i < code.length; i = i + length) {
+		matcher.addCode(code.slice(i, i + length));
+	}
+	return matcher.isValid;
+}
+
+function part1() {
+	return sum(lines.map(line => optimalLength(line)));
+}
+
+console.log('part 1', part1());
