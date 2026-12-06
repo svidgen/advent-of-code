@@ -1,4 +1,4 @@
-import { raw, enumerate } from '../common/index.js';
+import { raw, enumerate, sum } from '../common/index.js';
 
 type OPERATION =
 	| 'APPEND'
@@ -10,7 +10,11 @@ type OPERATION =
 ;
 
 class Button {
-	constructor(public operation: OPERATION, public operands?: number[]) {}
+	constructor(
+		public definition: string,
+		public operation: OPERATION,
+		public operands?: number[],
+	) {}
 
 	/**
 	 * 
@@ -22,28 +26,56 @@ class Button {
 		}
 		const d = definition.slice(1, definition.length - 1);
 
-		if (d === 'oct')return new Button('OCT');
-		if (d === 'bksp') return new Button('BACKSPACE');
+		if (d === 'oct') return new Button(definition, 'OCT');
+		if (d === 'bksp') return new Button(definition, 'BACKSPACE');
 
-		if (d.match(/^\d+$/)) return new Button('APPEND', [parseInt(d)]);
-		if (d.match(/^\*\d+$/)) return new Button('MULTIPLY', [parseInt(d.slice(1))]);
-		if (d.match(/^\/\d+$/)) return new Button('DIVIDE', [parseInt(d.slice(1))]);
+		if (d.match(/^\d+$/)) return new Button(definition, 'APPEND', [parseInt(d)]);
+		if (d.match(/^\*\d+$/)) return new Button(definition, 'MULTIPLY', [parseInt(d.slice(1))]);
+		if (d.match(/^\/\d+$/)) return new Button(definition, 'DIVIDE', [parseInt(d.slice(1))]);
 		
 		if (d.match(/^\d+\->\d+$/)) {
 			const [a, b] = d.split('->');
-			return new Button('SWAP', [parseInt(a), parseInt(b)])
+			return new Button(definition, 'SWAP', [parseInt(a), parseInt(b)])
 		}
 	}
+
+	execute(display: Display) {
+		const ops: Record<OPERATION, (s: string) => string> = {
+			OCT: s => parseInt(s).toString(8),
+			BACKSPACE: s => {
+				const ns = s.slice(0, s.length - 1);
+				return ns.length === 0 ? '0' : ns;
+			},
+			APPEND: s => `${s}${this.operands![0]}`,
+			MULTIPLY: s => String(parseInt(s) * this.operands![0]),
+			DIVIDE: s => String(Math.floor(parseInt(s) / this.operands![0])),
+			SWAP: s => s.replaceAll(
+				String(this.operands![0]),
+				String(this.operands![1])
+			),
+		};
+		display.state = ops[this.operation](display.state);
+	}
+}
+
+class Display {
+	state: string = '0';
 }
 
 const buttons = raw.trim().split(' ').map(Button.parse).filter(Boolean) as Button[];
 
 function part1() {
-	return Array.from(enumerate([1,2,3], 3));
-	// const possibleNumbers = new Set<number>();
-	// for (const program of enumerate(buttons, 3)) {
-
-	// }
+	const possibleNumbers = new Set<number>();
+	for (const program of enumerate(buttons, 3)) {
+		const display = new Display();
+		for (const instruction of program) {
+			instruction.execute(display);
+		}
+		// console.log(program.map(b => b.definition).join(', '), display.state);
+		possibleNumbers.add(parseInt(display.state));
+	}
+	console.log(possibleNumbers);
+	return sum([...possibleNumbers]);
 }
 
 console.log('part 1', part1());
