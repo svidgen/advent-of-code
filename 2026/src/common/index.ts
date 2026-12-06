@@ -1690,7 +1690,7 @@ export type TraversalOptions<S> = {
 }
 
 export function findShortestPath<S>(options: TraversalOptions<S>): TraversalState<S> | undefined {
-	const keyof = (options.visitedKey ? options.visitedKey : s => JSON.stringify(s));
+	const keyof = (options.visitedKey ? options.visitedKey : (s: any) => JSON.stringify(s));
 	const hardFail = (options.hardFail ? options.hardFail : () => false);
 	const visited = new Set<string>();
 	const q = new AutoPriorityQueue<TraversalState<S>>();
