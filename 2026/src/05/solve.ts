@@ -1,4 +1,5 @@
-import { raw, enumerate, sum } from '../common/index.js';
+import { parse } from 'path';
+import { raw, enumerate, sum, dfs } from '../common/index.js';
 
 type OPERATION =
 	| 'APPEND'
@@ -39,7 +40,7 @@ class Button {
 		}
 	}
 
-	execute(display: Display) {
+	handle(state: string) {
 		const ops: Record<OPERATION, (s: string) => string> = {
 			OCT: s => parseInt(s).toString(8),
 			BACKSPACE: s => {
@@ -54,7 +55,7 @@ class Button {
 				String(this.operands![1])
 			),
 		};
-		display.state = ops[this.operation](display.state);
+		return ops[this.operation](state);
 	}
 }
 
@@ -69,13 +70,28 @@ function part1() {
 	for (const program of enumerate(buttons, 3)) {
 		const display = new Display();
 		for (const instruction of program) {
-			instruction.execute(display);
+			display.state = instruction.handle(display.state);
 		}
-		// console.log(program.map(b => b.definition).join(', '), display.state);
 		possibleNumbers.add(parseInt(display.state));
 	}
-	console.log(possibleNumbers);
+	return sum([...possibleNumbers]);
+}
+
+function part2() {
+	const possibleNumbers = new Set<number>();
+
+	function compute(state: string) {
+		if (state.length > 4) return;
+		if (possibleNumbers.has(parseInt(state))) return;
+		possibleNumbers.add(parseInt(state));
+		for (const button of buttons) {
+			compute(button.handle(state));
+		}
+	}
+
+	compute('0');
 	return sum([...possibleNumbers]);
 }
 
 console.log('part 1', part1());
+console.log('part 2', part2());

@@ -75,35 +75,13 @@ export function count<T>(values: T[]) {
  * @returns 
  */
 export function * enumerate<T>(digits: T[], maxLength: number, accumulator?: T[]): Generator<T[]> {
-	if (maxLength === 0) {
-	// 	if (accumulator) yield accumulator;
-		return;
-	}
+	if (maxLength === 0) return;
 	for (const digit of digits) {
 		const newAccumulator = accumulator ? [...accumulator, digit] : [digit];
 		yield newAccumulator;
 		yield * enumerate(digits, maxLength - 1, newAccumulator);
 	}
 }
-
-/**
- * All combinations of the given "digits", mapped with memoization.
- * 
- * AKA, DFS of digit space of given length.
- * 
- * @param digits 
- * @param length 
- * @returns 
- */
-// export function * enumap<T>(digits: T[], length: number, accumulator?: T[]): Generator<T[]> {
-// 	if (length === 0) {
-// 		if (accumulator) yield accumulator;
-// 		return;
-// 	}
-// 	for (const digit of digits) {
-// 		yield * enumerate(digits, length - 1, accumulator ? [...accumulator, digit] : [digit]);
-// 	}
-// }
 
 /**
  * Calculates `v mod m`, accounting for negative numbers (which JavaScript's)
