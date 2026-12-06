@@ -50,8 +50,14 @@ function part1() {
 	while (graph.edges.size > 1) {
 		graph.listLeastConnected().map(g => graph.remove(g));
 	}
-	console.log(graph);
-	return graph.edges.keys();
+	return [...graph.edges.keys()];
+}
+
+function part2() {
+	const graph = new BiGraph();
+	for (const idMap of idMaps) graph.add(idMap);
+	return graph.listLeastConnected();
 }
 
 console.log('part 1', part1());
+console.log('part 2', part2());
