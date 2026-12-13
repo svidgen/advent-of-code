@@ -1,5 +1,5 @@
 import { off } from 'process';
-import { lines, Grid, Coord, Queue } from '../common/index.js';
+import { lines, Grid, Coord } from '../common/index.js';
 
 const idMaps = lines.map(line => line.split(/[-,]/).map(s => parseInt(s)));
 
@@ -85,23 +85,8 @@ const center = {
 	y: Math.floor(grid.width / 2),
 };
 
-function part1() {
-	return grid.get(center);
-}
-
-function summarize(grid: Grid<number>) {
-	const searches = [1, 2, 3, 2026];
-	const original = searches.map(i => Array.from(grid.find(gi => gi === i))[0]);
-	const offset = getDelta(original[0], { x: 47, y: 30 });
-	const transposed = transpose(original, offset);
-	console.log({ original, offset, transposed });
-}
-
-function transpose(coord: Coord[], by: Coord) {
-	return coord.map(c => ({
-		x: c.x + by.x,
-		y: c.y + by.y,
-	}));
+function transpose(coord: Coord, by: Coord) {
+	return ({ x: coord.x + by.x, y: coord.y + by.y });
 }
 
 function getDelta(fromCoord: Coord, toCoord: Coord) {
@@ -111,30 +96,52 @@ function getDelta(fromCoord: Coord, toCoord: Coord) {
 	};
 }
 
+function coordsMatch(a: Coord, b: Coord) {
+	return a.x === b.x && a.y === b.y;
+}
+
+function part1() {
+	return grid.get(center);
+}
+
 function part2() {
-	const fixed = [
+	const FIXED = [
 		{ id: 1, coord: { x: 47, y: 30 }},
 		{ id: 2, coord: { x: 29, y: 59 }},
 		{ id: 3, coord: { x: 56, y: 35 }},
 	];
-	for (let i = 0; i < 4; i++) {
-		summarize(grid);
+	const QUERY = 2026;
 
-		if (fixed.every(f => grid.get(f.coord) === f.id)) {
-			return grid.find(i => i === 2026);
+	/**
+	 * Query the grid for [...FIXED, SEARCH] transpose around FIXED[0]
+	 * as though it is the only coordinate we know to be fixed. The other
+	 * coords (for indexes 2, 3, ...) will not necessarily match their
+	 * intended fixed locations.
+	 */
+	function queryFromFixed(grid: Grid<number>) {
+		const searches = FIXED.map(f => f.id);
+		const original = searches.map(i => Array.from(grid.find(gi => gi === i))[0]);
+		const offset = getDelta(original[0], FIXED[0].coord);
+		const transposed = original.map(c => transpose(c, offset));
+		if (FIXED.every((f, i) => coordsMatch(f.coord, transposed[i]))) {
+			const query = Array.from(grid.find(v => v === QUERY))[0]
+			const coord = transpose(query, offset);
+			return `${coord.x},${coord.y}`;
 		}
+		return undefined;
+	}
+
+	for (let i = 0; i < 4; i++) {
+		const q1 = queryFromFixed(grid);
+		if (q1) return q1;
 		
 		const flippedHorizontally = grid.flip('horizontally');
-		summarize(flippedHorizontally);
-		if (fixed.every(f => flippedHorizontally.get(f.coord) === f.id)) {
-			return flippedHorizontally.find(i => i === 2026);
-		}
+		const q2 = queryFromFixed(flippedHorizontally);
+		if (q2) return q2;
 
 		const flippedVertically = grid.flip('vertically');
-		summarize(flippedVertically);
-		if (fixed.every(f => flippedVertically.get(f.coord) === f.id)) {
-			return flippedVertically.find(i => i === 2026);
-		}
+		const q3 = queryFromFixed(flippedVertically);
+		if (q3) return q3;
 
 		grid = grid.rotateLeft();
 	}
